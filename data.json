@@ -4,9 +4,9 @@
   "theme": "dark",
   "sound": true,
   "sketchCount": 0,
-  "filterEpId": "all",
-  "lastEpId": "ep_1798685660115",
-  "lastSongName": "鬱空",
+  "filterEpId": "ep_1798685676333",
+  "lastEpId": "ep_1798685676333",
+  "lastSongName": "手紙",
   "eps": [
     {
       "id": "ep_1798685660115",
@@ -23,7 +23,9 @@
     {
       "id": "ep_1798685676333",
       "name": "夜",
-      "songs": []
+      "songs": [
+        "手紙"
+      ]
     },
     {
       "id": "ep_1798685692095",
@@ -31,5 +33,15 @@
       "songs": []
     }
   ],
-  "logs": []
+  "logs": [
+    {
+      "id": "1798728069977_80b0",
+      "date": "2026/12/31",
+      "epId": "ep_1798685676333",
+      "epName": "夜",
+      "songName": "手紙",
+      "text": "全体の構成、仮歌も入れたよ",
+      "url": ""
+    }
+  ]
 }
