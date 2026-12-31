@@ -1,0 +1,16 @@
+{
+  "siteTitle": "遺作ログ",
+  "siteSubtitle": "1st EP 制作中",
+  "theme": "dark",
+  "sound": true,
+  "sketchCount": 0,
+  "filterEpId": "all",
+  "lastEpId": "ep1",
+  "lastSongName": "Track 1",
+  "eps": [
+    { "id": "ep1", "name": "遺作シユウ 1st EP", "songs": ["Track 1", "Track 2", "Track 3"] },
+    { "id": "ep2", "name": "スケッチシリーズ", "songs": ["スケッチ#1", "スケッチ#2"] },
+    { "id": "ep3", "name": "単発・未分類", "songs": ["アイデアメモ"] }
+  ],
+  "logs": []
+}
