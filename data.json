@@ -1,16 +1,38 @@
 {
   "siteTitle": "遺作ログ",
-  "siteSubtitle": "1st EP 制作中",
+  "siteSubtitle": "試運転",
   "theme": "dark",
   "sound": true,
   "sketchCount": 0,
   "filterEpId": "all",
-  "lastEpId": "ep1",
-  "lastSongName": "Track 1",
+  "lastEpId": "ep_1798685274821",
+  "lastSongName": "（曲名）",
   "eps": [
-    { "id": "ep1", "name": "遺作シユウ 1st EP", "songs": ["Track 1", "Track 2", "Track 3"] },
-    { "id": "ep2", "name": "スケッチシリーズ", "songs": ["スケッチ#1", "スケッチ#2"] },
-    { "id": "ep3", "name": "単発・未分類", "songs": ["アイデアメモ"] }
+    {
+      "id": "ep_1798685236997",
+      "name": "春夏",
+      "songs": [
+        "鬱空",
+        "風光れ"
+      ]
+    },
+    {
+      "id": "ep_1798685274821",
+      "name": "試運転",
+      "songs": [
+        "（曲名）"
+      ]
+    }
   ],
-  "logs": []
+  "logs": [
+    {
+      "id": "1798685299829_9o6i",
+      "date": "2026/12/31",
+      "epId": "ep_1798685274821",
+      "epName": "試運転",
+      "songName": "（曲名）",
+      "text": "ピアノ弾いたり",
+      "url": ""
+    }
+  ]
 }
