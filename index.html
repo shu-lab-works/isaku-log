@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>遺作ログ</title>
+  <meta name="description" content="遺作シユウの制作進捗ログ" />
+  <meta property="og:title" content="遺作ログ" />
+  <meta property="og:description" content="遺作シユウの制作進捗ログ" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <style>
+    :root {
+      --bg: #121214;
+      --surface: #1b1b1f;
+      --surface-2: #24242a;
+      --border: #2e2e36;
+      --text: #ececf1;
+      --muted: #9898a6;
+      --accent: #7c9cff;
+      --accent-hover: #96b0ff;
+      --ok: #4ade80;
+      --ok-1: rgba(74, 222, 128, 0.28);
+      --ok-2: rgba(74, 222, 128, 0.58);
+      --ok-3: rgba(74, 222, 128, 0.92);
+      --danger: #f87171;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    [data-theme="light"] {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #f0f2f5;
+      --border: #dfe3e8;
+      --text: #1c1e21;
+      --muted: #656d76;
+      --accent: #3b66f5;
+      --accent-hover: #2f54d6;
+      --ok: #16a34a;
+      --ok-1: rgba(22, 163, 74, 0.24);
+      --ok-2: rgba(22, 163, 74, 0.55);
+      --ok-3: rgba(22, 163, 74, 0.9);
+      --danger: #dc2626;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body.modal-open { overflow: hidden; }
+    .edit-only { display: none !important; }
+    body.is-edit .edit-only { display: block !important; }
+    body.is-edit button.edit-only,
+    body.is-edit span.edit-only { display: inline-flex !important; }
+    body.is-edit .edit-only-flex { display: flex !important; }
+    .edit-only-flex { display: none !important; }
+
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 20px 16px 72px;
+    }
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: 1.35rem;
+      margin: 0;
+      letter-spacing: 0.03em;
+    }
+    .sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 4px;
+      white-space: pre-wrap;
+    }
+    .mode-pill {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      vertical-align: middle;
+      margin-left: 6px;
+      font-weight: 600;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    button, input, select {
+      font: inherit;
+      color: var(--text);
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); }
+    button:active { transform: scale(0.97); }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+      font-weight: 600;
+    }
+    button.primary:hover { background: var(--accent-hover); }
+    button.danger {
+      color: var(--danger);
+      background: transparent;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    /* Activity Heatmap */
+    .activity-card { padding: 14px 18px; }
+    .activity-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .streak-badge {
+      color: var(--ok);
+      font-weight: 700;
+    }
+    .heatmap {
+      display: grid;
+      grid-template-columns: repeat(14, 1fr);
+      gap: 5px;
+    }
+    .heat-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .heat-cell.lv1 { background: var(--ok-1); border-color: transparent; }
+    .heat-cell.lv2 { background: var(--ok-2); border-color: transparent; }
+    .heat-cell.lv3 { background: var(--ok-3); border-color: transparent; }
+    .heat-cell.today { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 520px) {
+      .row { grid-template-columns: 1fr; }
+    }
+    input[type="text"], input[type="url"], select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 16px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .field-label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 0 0 4px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+    .chip {
+      font-size: 0.78rem;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .chip:hover { color: var(--text); border-color: var(--accent); }
+    .submit-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .submit-row button.primary {
+      width: 100%;
+      padding: 12px;
+      font-size: 0.95rem;
+    }
+    .sketch-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .sketch-count {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1;
+    }
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .filter-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+    }
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .log-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .log-meta {
+      font-size: 0.75rem;
+      color: var(--muted);
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 6px;
+      color: var(--text);
+      font-size: 0.72rem;
+    }
+    .log-text { font-size: 0.92rem; word-break: break-word; }
+    .log-url {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .log-url:hover { text-decoration: underline; }
+    .export-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .empty {
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-align: center;
+      padding: 20px 0;
+    }
+    .flash { animation: flashOk 0.45s ease; }
+    @keyframes flashOk {
+      0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.55); }
+      100% { box-shadow: 0 0 0 18px rgba(74, 222, 128, 0); }
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 10000;
+      box-shadow: var(--shadow);
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      -webkit-overflow-scrolling: touch;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .section-divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
+    .ep-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .ep-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 600;
+      gap: 8px;
+    }
+    .song-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 8px;
+      background: var(--surface);
+      border-radius: 8px;
+      margin-bottom: 5px;
+      font-size: 0.85rem;
+      gap: 8px;
+    }
+    .inline-add {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .inline-add button { white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>
+          <span id="siteTitleDisplay">遺作ログ</span>
+          <span class="mode-pill edit-only">編集モード</span>
+        </h1>
+        <div class="sub" id="siteSubtitleDisplay"></div>
+      </div>
+      <div class="header-actions">
+        <button id="manageBtn" type="button" class="edit-only">設定・EP管理</button>
+        <button id="soundBtn" type="button" class="edit-only" title="完了音の切替">音: ON</button>
+        <button id="themeBtn" type="button" title="テーマ切替">☀/☾</button>
+      </div>
+    </header>
+
+    <section class="card activity-card">
+      <div class="activity-head">
+        <span>直近14日間の進捗</span>
+        <span class="streak-badge" id="streakLabel">連続 0日</span>
+      </div>
+      <div class="heatmap" id="heatmap" aria-label="直近14日間の活動ヒートマップ"></div>
+    </section>
+
+    <!-- 編集モードのみ表示 -->
+    <section class="card edit-only" id="taskCard">
+      <div class="card-title">
+        <span>今日の最小1手</span>
+        <span id="todayCountLabel">今日 0件</span>
+      </div>
+      <div class="row">
+        <select id="epSelect" aria-label="EP選択"></select>
+        <select id="songSelect" aria-label="曲名選択"></select>
+      </div>
+      <div class="row">
+        <input id="noteInput" type="text" placeholder="今日やった1行（Enterで即登録）" autocomplete="off" />
+        <input id="urlInput" type="url" placeholder="仮バウンスURL（任意）" autocomplete="off" />
+      </div>
+      <div class="chips" id="quickChips">
+        <button type="button" class="chip">コード4小節だけ決める</button>
+        <button type="button" class="chip">仮バウンスして書き出す</button>
+        <button type="button" class="chip">リズムパターンを1つ組む</button>
+        <button type="button" class="chip">歌詞を2行だけ書く</button>
+      </div>
+      <div class="submit-row">
+        <button id="doneBtn" type="button" class="primary">完了！ ログに積む</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title"><span>スケッチ放流カウント</span></div>
+      <div class="sketch-bar">
+        <div>
+          <span class="sketch-count" id="sketchCount">0</span>
+          <span class="sub"> 本放流済み</span>
+        </div>
+        <div class="edit-only-flex" style="gap:8px;">
+          <button id="sketchMinusBtn" type="button">−1</button>
+          <button id="sketchPlusBtn" type="button" class="primary">＋1 放流</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">
+        <span>制作ログ</span>
+        <span id="totalCountLabel">合計 0件</span>
+      </div>
+      <div class="filter-bar" id="filterBar"></div>
+      <div class="log-list" id="logList"></div>
+      <div class="export-row edit-only-flex">
+        <button id="copyJsonBtn" type="button" class="primary">公開用JSONをコピー</button>
+        <button id="copyMdBtn" type="button">Markdownコピー</button>
+        <button id="exportJsonBtn" type="button">JSON書き出し</button>
+        <button id="importJsonBtn" type="button">JSON読み込み</button>
+        <input id="importJsonFile" type="file" accept="application/json" hidden />
+        <button id="clearLogsBtn" type="button" class="danger">ログ全消去</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 設定・EP管理モーダル -->
+  <div class="modal-backdrop" id="manageModal" role="dialog" aria-modal="true" aria-labelledby="manageTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <strong id="manageTitle">設定・EP管理</strong>
+        <button id="closeManageBtn" type="button">閉じる</button>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <label class="field-label" for="siteTitleInput">ヘッダーのタイトル</label>
+        <input id="siteTitleInput" type="text" placeholder="例：遺作ログ" />
+      </div>
+      <div style="margin-bottom:10px;">
+        <label class="field-label" for="siteSubtitleInput">タイトル下の一言（空欄なら非表示）</label>
+        <input id="siteSubtitleInput" type="text" placeholder="例：1st EP 制作中 / 進捗を積む場所" />
+      </div>
+      <button id="saveHeaderBtn" type="button" class="primary" style="width:100%;">ヘッダーを保存</button>
+
+      <hr class="section-divider" />
+
+      <div class="inline-add" style="margin-bottom:14px;">
+        <input id="newEpInput" type="text" placeholder="新しいEP / プロジェクト名" />
+        <button id="addEpBtn" type="button" class="primary">EP追加</button>
+      </div>
+      <div id="epManagerList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = 'dtm_oneline_log_v3';
+    const IS_EDIT_MODE = new URLSearchParams(location.search).get('mode') === 'edit';
+
+    const DEFAULT_STATE = {
+      siteTitle: '遺作ログ',
+      siteSubtitle: '1st EP 制作中',
+      theme: 'dark',
+      sound: true,
+      sketchCount: 0,
+      filterEpId: 'all',
+      lastEpId: 'ep1',
+      lastSongName: 'Track 1',
+      eps: [
+        { id: 'ep1', name: '遺作シユウ 1st EP', songs: ['Track 1', 'Track 2', 'Track 3'] },
+        { id: 'ep2', name: 'スケッチシリーズ', songs: ['スケッチ#1', 'スケッチ#2'] },
+        { id: 'ep3', name: '単発・未分類', songs: ['アイデアメモ'] }
+      ],
+      logs: []
+    };
+
+    let audioCtx = null;
+    let toastTimer = null;
+    let state = cloneDefault();
+
+    function cloneDefault() {
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function sanitizeState(raw) {
+      const base = cloneDefault();
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return base;
+
+      const eps = Array.isArray(raw.eps)
+        ? raw.eps
+            .filter(e => e && typeof e.id === 'string' && typeof e.name === 'string')
+            .map(e => ({
+              id: e.id,
+              name: e.name,
+              songs: Array.isArray(e.songs) ? e.songs.filter(s => typeof s === 'string') : []
+            }))
+        : base.eps;
+
+      const logs = Array.isArray(raw.logs)
+        ? raw.logs
+            .filter(l => l && typeof l.text === 'string')
+            .map(l => ({
+              id: String(l.id || Date.now() + Math.random()),
+              date: typeof l.date === 'string' ? l.date : formatDateKey(new Date()),
+              epId: typeof l.epId === 'string' ? l.epId : '',
+              epName: typeof l.epName === 'string' ? l.epName : '',
+              songName: typeof l.songName === 'string' ? l.songName : '',
+              text: l.text,
+              url: typeof l.url === 'string' ? l.url : ''
+            }))
+        : [];
+
+      return {
+        siteTitle: typeof raw.siteTitle === 'string' && raw.siteTitle.trim() ? raw.siteTitle : base.siteTitle,
+        siteSubtitle: typeof raw.siteSubtitle === 'string' ? raw.siteSubtitle : '',
+        theme: raw.theme === 'light' ? 'light' : 'dark',
+        sound: typeof raw.sound === 'boolean' ? raw.sound : true,
+        sketchCount: Number.isFinite(Number(raw.sketchCount)) && Number(raw.sketchCount) >= 0 ? Math.floor(Number(raw.sketchCount)) : 0,
+        filterEpId: typeof raw.filterEpId === 'string' ? raw.filterEpId : 'all',
+        lastEpId: typeof raw.lastEpId === 'string' ? raw.lastEpId : (eps[0] ? eps[0].id : ''),
+        lastSongName: typeof raw.lastSongName === 'string' ? raw.lastSongName : '',
+        eps,
+        logs
+      };
+    }
+
+    async function initState() {
+      if (IS_EDIT_MODE) {
+        document.body.classList.add('is-edit');
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            state = sanitizeState(JSON.parse(raw));
+            return;
+          }
+        } catch (e) {}
+      }
+
+      // 閲覧モード（または編集モード初回）は同階層の data.json を読み込む
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          state = sanitizeState(json);
+          return;
+        }
+      } catch (e) {}
+
+      state = cloneDefault();
+    }
+
+    function saveState() {
+      if (!IS_EDIT_MODE) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('保存に失敗しました');
+      }
+    }
+
+    function formatDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}/${m}/${day}`;
+    }
+
+    function normalizeDateKey(str) {
+      const parts = String(str || '').split('/');
+      if (parts.length !== 3) return str;
+      return `${parts[0]}/${parts[1].padStart(2, '0')}/${parts[2].padStart(2, '0')}`;
+    }
+
+    function sanitizeUrl(url) {
+      if (!url) return '';
+      try {
+        const u = new URL(url);
+        if (u.protocol === 'http:' || u.protocol === 'https:') return u.href;
+      } catch (e) {}
+      return '';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function playChime() {
+      if (!state.sound || !IS_EDIT_MODE) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.06);
+          gain.gain.setValueAtTime(0.08, now + i * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.06);
+          osc.stop(now + i * 0.06 + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    function renderHeader() {
+      const title = state.siteTitle || '遺作ログ';
+      document.title = title;
+      document.getElementById('siteTitleDisplay').textContent = title;
+      const subEl = document.getElementById('siteSubtitleDisplay');
+      subEl.textContent = state.siteSubtitle || '';
+      subEl.style.display = state.siteSubtitle ? 'block' : 'none';
+    }
+
+    function renderTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('soundBtn').textContent = state.sound ? '音: ON' : '音: OFF';
+    }
+
+    function renderHeatmap() {
+      const mapEl = document.getElementById('heatmap');
+      mapEl.innerHTML = '';
+      const countsByDay = {};
+      state.logs.forEach(l => {
+        const k = normalizeDateKey(l.date);
+        countsByDay[k] = (countsByDay[k] || 0) + 1;
+      });
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date(today);
+        d.setDate(today.getDate() - i);
+        const key = formatDateKey(d);
+        const count = countsByDay[key] || 0;
+        const cell = document.createElement('div');
+        cell.className = 'heat-cell';
+        if (count >= 3) cell.classList.add('lv3');
+        else if (count === 2) cell.classList.add('lv2');
+        else if (count === 1) cell.classList.add('lv1');
+        if (i === 0) cell.classList.add('today');
+        cell.title = `${key}: ${count}件`;
+        mapEl.appendChild(cell);
+      }
+
+      let streak = 0;
+      const cursor = new Date(today);
+      if (!countsByDay[formatDateKey(cursor)]) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      while (countsByDay[formatDateKey(cursor)]) {
+        streak++;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      document.getElementById('streakLabel').textContent = `連続 ${streak}日`;
+    }
+
+    function renderSelects() {
+      if (!IS_EDIT_MODE) return;
+      const epSelect = document.getElementById('epSelect');
+      epSelect.innerHTML = '';
+      if (state.eps.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = '（EP未登録）';
+        epSelect.appendChild(opt);
+        renderSongSelect();
+        return;
+      }
+      state.eps.forEach(ep => {
+        const opt = document.createElement('option');
+        opt.value = ep.id;
+        opt.textContent = ep.name;
+        epSelect.appendChild(opt);
+      });
+      if (state.eps.some(e => e.id === state.lastEpId)) {
+        epSelect.value = state.lastEpId;
+      } else {
+        state.lastEpId = state.eps[0].id;
+        epSelect.value = state.lastEpId;
+      }
+      renderSongSelect();
+    }
+
+    function renderSongSelect() {
+      if (!IS_EDIT_MODE) return;
+      const epId = document.getElementById('epSelect').value;
+      const songSelect = document.getElementById('songSelect');
+      songSelect.innerHTML = '';
+      const ep = state.eps.find(e => e.id === epId);
+      const songs = ep ? ep.songs : [];
+      if (songs.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = '（曲未登録）';
+        songSelect.appendChild(opt);
+        return;
+      }
+      songs.forEach(song => {
+        const opt = document.createElement('option');
+        opt.value = song;
+        opt.textContent = song;
+        songSelect.appendChild(opt);
+      });
+      if (songs.includes(state.lastSongName)) {
+        songSelect.value = state.lastSongName;
+      } else {
+        state.lastSongName = songs[0];
+        songSelect.value = state.lastSongName;
+      }
+    }
+
+    function renderFilters() {
+      const bar = document.getElementById('filterBar');
+      bar.innerHTML = '';
+      if (state.filterEpId !== 'all' && !state.eps.some(e => e.id === state.filterEpId)) {
+        state.filterEpId = 'all';
+      }
+      const allBtn = document.createElement('button');
+      allBtn.type = 'button';
+      allBtn.className = 'filter-btn' + (state.filterEpId === 'all' ? ' active' : '');
+      allBtn.textContent = 'すべて';
+      allBtn.onclick = () => { state.filterEpId = 'all'; saveState(); renderLogs(); renderFilters(); };
+      bar.appendChild(allBtn);
+
+      state.eps.forEach(ep => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'filter-btn' + (state.filterEpId === ep.id ? ' active' : '');
+        btn.textContent = ep.name;
+        btn.onclick = () => { state.filterEpId = ep.id; saveState(); renderLogs(); renderFilters(); };
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderLogs() {
+      const list = document.getElementById('logList');
+      list.innerHTML = '';
+      const todayKey = formatDateKey(new Date());
+      const todayCount = state.logs.filter(l => normalizeDateKey(l.date) === todayKey).length;
+      document.getElementById('todayCountLabel').textContent = `今日 ${todayCount}件`;
+      document.getElementById('totalCountLabel').textContent = `合計 ${state.logs.length}件`;
+      document.getElementById('sketchCount').textContent = state.sketchCount;
+
+      renderHeatmap();
+
+      const filtered = state.filterEpId === 'all'
+        ? state.logs
+        : state.logs.filter(l => l.epId === state.filterEpId);
+
+      if (filtered.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = IS_EDIT_MODE ? 'まだログがありません。まずは1行だけ積んでみましょう。' : 'まだログがありません。';
+        list.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(log => {
+        const item = document.createElement('div');
+        item.className = 'log-item';
+        const left = document.createElement('div');
+        left.style.flex = '1';
+
+        const meta = document.createElement('div');
+        meta.className = 'log-meta';
+        const dateSpan = document.createElement('span');
+        dateSpan.textContent = log.date;
+        meta.appendChild(dateSpan);
+
+        if (log.epName) {
+          const b1 = document.createElement('span');
+          b1.className = 'badge';
+          b1.textContent = log.epName;
+          meta.appendChild(b1);
+        }
+        if (log.songName) {
+          const b2 = document.createElement('span');
+          b2.className = 'badge';
+          b2.textContent = log.songName;
+          meta.appendChild(b2);
+        }
+
+        const text = document.createElement('div');
+        text.className = 'log-text';
+        text.textContent = log.text;
+
+        left.appendChild(meta);
+        left.appendChild(text);
+
+        const safeUrl = sanitizeUrl(log.url);
+        if (safeUrl) {
+          const a = document.createElement('a');
+          a.className = 'log-url';
+          a.href = safeUrl;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = '音源・リンクを開く';
+          left.appendChild(a);
+        }
+
+        item.appendChild(left);
+
+        if (IS_EDIT_MODE) {
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'danger';
+          del.textContent = '削除';
+          del.onclick = () => {
+            state.logs = state.logs.filter(x => x.id !== log.id);
+            saveState();
+            renderLogs();
+            showToast('ログを1件削除しました');
+          };
+          item.appendChild(del);
+        }
+
+        list.appendChild(item);
+      });
+    }
+
+    function renderEpManager() {
+      if (!IS_EDIT_MODE) return;
+      document.getElementById('siteTitleInput').value = state.siteTitle || '';
+      document.getElementById('siteSubtitleInput').value = state.siteSubtitle || '';
+
+      const container = document.getElementById('epManagerList');
+      container.innerHTML = '';
+      if (state.eps.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = 'EPが登録されていません。';
+        container.appendChild(empty);
+        return;
+      }
+
+      state.eps.forEach(ep => {
+        const box = document.createElement('div');
+        box.className = 'ep-box';
+        const head = document.createElement('div');
+        head.className = 'ep-box-head';
+        const title = document.createElement('span');
+        title.textContent = ep.name;
+        const delEp = document.createElement('button');
+        delEp.type = 'button';
+        delEp.className = 'danger';
+        delEp.textContent = 'EP削除';
+        delEp.onclick = () => {
+          if (!confirm(`「${ep.name}」を削除しますか？（過去のログ自体は残ります）`)) return;
+          state.eps = state.eps.filter(e => e.id !== ep.id);
+          if (state.filterEpId === ep.id) state.filterEpId = 'all';
+          saveState();
+          renderAll();
+        };
+        head.appendChild(title);
+        head.appendChild(delEp);
+        box.appendChild(head);
+
+        ep.songs.forEach((song, idx) => {
+          const si = document.createElement('div');
+          si.className = 'song-item';
+          const sn = document.createElement('span');
+          sn.textContent = song;
+          const ds = document.createElement('button');
+          ds.type = 'button';
+          ds.className = 'danger';
+          ds.textContent = '削除';
+          ds.onclick = () => {
+            ep.songs.splice(idx, 1);
+            saveState();
+            renderAll();
+          };
+          si.appendChild(sn);
+          si.appendChild(ds);
+          box.appendChild(si);
+        });
+
+        const addRow = document.createElement('div');
+        addRow.className = 'inline-add';
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.placeholder = '曲名を追加';
+        const addSong = () => {
+          const v = input.value.trim();
+          if (!v) return;
+          ep.songs.push(v);
+          saveState();
+          renderAll();
+        };
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.isComposing) addSong();
+        });
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.textContent = '追加';
+        addBtn.onclick = addSong;
+
+        addRow.appendChild(input);
+        addRow.appendChild(addBtn);
+        box.appendChild(addRow);
+        container.appendChild(box);
+      });
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderTheme();
+      renderSelects();
+      renderFilters();
+      renderLogs();
+      renderEpManager();
+    }
+
+    function submitLog() {
+      const noteEl = document.getElementById('noteInput');
+      const urlEl = document.getElementById('urlInput');
+      const text = noteEl.value.trim();
+      if (!text) { noteEl.focus(); return; }
+
+      const rawUrl = urlEl.value.trim();
+      const safeUrl = sanitizeUrl(rawUrl);
+      if (rawUrl && !safeUrl) {
+        showToast('URLは http:// または https:// から入力してください');
+        urlEl.focus();
+        return;
+      }
+
+      const epId = document.getElementById('epSelect').value;
+      const ep = state.eps.find(e => e.id === epId);
+      const songName = document.getElementById('songSelect').value;
+
+      state.lastEpId = epId;
+      state.lastSongName = songName;
+
+      state.logs.unshift({
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        date: formatDateKey(new Date()),
+        epId: ep ? ep.id : '',
+        epName: ep ? ep.name : '',
+        songName,
+        text,
+        url: safeUrl
+      });
+      saveState();
+      noteEl.value = '';
+      urlEl.value = '';
+
+      const card = document.getElementById('taskCard');
+      card.classList.remove('flash');
+      void card.offsetWidth;
+      card.classList.add('flash');
+      playChime();
+      renderLogs();
+      showToast('ログを積みました！');
+    }
+
+    function openModal() {
+      renderEpManager();
+      document.getElementById('manageModal').classList.add('open');
+      document.body.classList.add('modal-open');
+    }
+
+    function closeModal() {
+      document.getElementById('manageModal').classList.remove('open');
+      document.body.classList.remove('modal-open');
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await initState();
+      renderAll();
+
+      document.getElementById('themeBtn').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        renderTheme();
+      });
+
+      if (!IS_EDIT_MODE) return;
+
+      document.getElementById('epSelect').addEventListener('change', (e) => {
+        state.lastEpId = e.target.value;
+        saveState();
+        renderSongSelect();
+      });
+      document.getElementById('songSelect').addEventListener('change', (e) => {
+        state.lastSongName = e.target.value;
+        saveState();
+      });
+      document.getElementById('noteInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing) {
+          e.preventDefault();
+          submitLog();
+        }
+      });
+      document.getElementById('quickChips').addEventListener('click', (e) => {
+        if (e.target.classList.contains('chip')) {
+          document.getElementById('noteInput').value = e.target.textContent;
+          document.getElementById('noteInput').focus();
+        }
+      });
+      document.getElementById('doneBtn').addEventListener('click', submitLog);
+
+      document.getElementById('sketchPlusBtn').addEventListener('click', () => {
+        state.sketchCount += 1;
+        saveState();
+        playChime();
+        renderLogs();
+        showToast('スケッチ放流 +1！');
+      });
+      document.getElementById('sketchMinusBtn').addEventListener('click', () => {
+        if (state.sketchCount > 0) state.sketchCount -= 1;
+        saveState();
+        renderLogs();
+      });
+      document.getElementById('soundBtn').addEventListener('click', () => {
+        state.sound = !state.sound;
+        saveState();
+        renderTheme();
+      });
+
+      document.getElementById('manageBtn').addEventListener('click', openModal);
+      document.getElementById('closeManageBtn').addEventListener('click', closeModal);
+      document.getElementById('manageModal').addEventListener('click', (e) => {
+        if (e.target.id === 'manageModal') closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+      });
+
+      document.getElementById('saveHeaderBtn').addEventListener('click', () => {
+        const t = document.getElementById('siteTitleInput').value.trim();
+        const s = document.getElementById('siteSubtitleInput').value.trim();
+        state.siteTitle = t || '遺作ログ';
+        state.siteSubtitle = s;
+        saveState();
+        renderHeader();
+        showToast('ヘッダーを保存しました');
+      });
+
+      const addEp = () => {
+        const input = document.getElementById('newEpInput');
+        const name = input.value.trim();
+        if (!name) return;
+        state.eps.push({ id: 'ep_' + Date.now(), name, songs: [] });
+        input.value = '';
+        saveState();
+        renderAll();
+        showToast(`EP「${name}」を追加しました`);
+      };
+      document.getElementById('addEpBtn').addEventListener('click', addEp);
+      document.getElementById('newEpInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.isComposing) addEp();
+      });
+
+      document.getElementById('copyJsonBtn').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(JSON.stringify(state, null, 2));
+          showToast('公開用JSONをコピーしました！data.jsonに貼ってください');
+        } catch (e) {
+          showToast('コピーに失敗しました');
+        }
+      });
+
+      document.getElementById('copyMdBtn').addEventListener('click', async () => {
+        const md = state.logs.map(l => `- ${l.date} [${l.epName}${l.songName ? ' / ' + l.songName : ''}] ${l.text}${l.url ? ' (' + l.url + ')' : ''}`).join('\n');
+        try {
+          await navigator.clipboard.writeText(md || '（ログなし）');
+          showToast('Markdownをコピーしました');
+        } catch (e) {
+          showToast('コピーに失敗しました');
+        }
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'data.json';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast('data.json を書き出しました');
+      });
+
+      const fileInput = document.getElementById('importJsonFile');
+      document.getElementById('importJsonBtn').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          if (!confirm('現在のデータを読み込んだJSONで上書きしますか？')) return;
+          state = sanitizeState(parsed);
+          saveState();
+          renderAll();
+          showToast('JSONから復元しました');
+        } catch (err) {
+          showToast('JSONの読み込みに失敗しました');
+        } finally {
+          fileInput.value = '';
+        }
+      });
+
+      document.getElementById('clearLogsBtn').addEventListener('click', () => {
+        if (!confirm('ログをすべて削除しますか？')) return;
+        state.logs = [];
+        saveState();
+        renderLogs();
+        showToast('ログをすべて消去しました');
+      });
+    });
+  </script>
+</body>
+</html>
