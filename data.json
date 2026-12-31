@@ -5,34 +5,31 @@
   "sound": true,
   "sketchCount": 0,
   "filterEpId": "all",
-  "lastEpId": "ep_1798685274821",
-  "lastSongName": "（曲名）",
+  "lastEpId": "ep_1798685660115",
+  "lastSongName": "鬱空",
   "eps": [
     {
-      "id": "ep_1798685236997",
+      "id": "ep_1798685660115",
       "name": "春夏",
       "songs": [
-        "鬱空",
-        "風光れ"
+        "鬱空"
       ]
     },
     {
-      "id": "ep_1798685274821",
-      "name": "試運転",
-      "songs": [
-        "（曲名）"
-      ]
+      "id": "ep_1798685668559",
+      "name": "秋冬",
+      "songs": []
+    },
+    {
+      "id": "ep_1798685676333",
+      "name": "夜",
+      "songs": []
+    },
+    {
+      "id": "ep_1798685692095",
+      "name": "kawaii",
+      "songs": []
     }
   ],
-  "logs": [
-    {
-      "id": "1798685299829_9o6i",
-      "date": "2026/12/31",
-      "epId": "ep_1798685274821",
-      "epName": "試運転",
-      "songName": "（曲名）",
-      "text": "ピアノ弾いたり",
-      "url": ""
-    }
-  ]
+  "logs": []
 }
